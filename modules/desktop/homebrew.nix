@@ -47,7 +47,7 @@ in
     "vscodium"
   ]
   ++ pinnedCasks [
-    "aldente"
+    # "aldente"
     "microsoft-word"
     "parallels-client"
     "tencent-meeting"

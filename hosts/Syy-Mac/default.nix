@@ -76,6 +76,7 @@
         ../../modules/home/desktop/rime.nix
         ../../modules/home/services/asr-ptt
         ../../modules/home/services/espanso.nix
+        ../../modules/home/services/qbittorrent.nix
         ../../modules/home/services/rex.nix
       ];
     };

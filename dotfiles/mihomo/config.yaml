@@ -304,6 +304,8 @@ rules:
   - PROCESS-NAME,tailscaled,DIRECT
   - PROCESS-NAME,tailscale,DIRECT
   - PROCESS-NAME,NetworkManager,DIRECT
+  - AND,((PROCESS-NAME-REGEX,^\.?qbittorrent-nox(-wrapped)?$),(DOMAIN,raw.githubusercontent.com)),Github
+  - PROCESS-NAME-REGEX,^\.?qbittorrent-nox(-wrapped)?$,DIRECT
   - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
   - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
   - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
