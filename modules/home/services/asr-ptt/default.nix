@@ -45,6 +45,9 @@ in
         ASR_RUNTIME_DIR = runtimeDir;
         ASR_HOTWORDS_FILE = hotwordsFile;
         ASR_SERVER_URL = "http://${meta.hosts.pc}.${meta.tailnet}:9931/v1/audio/transcriptions";
+      }
+      // lib.optionalAttrs (config.home.sessionVariables ? ESPANSO_RUNTIME_DIR) {
+        inherit (config.home.sessionVariables) ESPANSO_RUNTIME_DIR;
       };
       RunAtLoad = true;
       KeepAlive = true;
