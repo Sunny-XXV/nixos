@@ -48,14 +48,28 @@
       ...
     }:
     let
+      tailnet = "taile2b66b.ts.net";
       meta = {
         username = "sunya";
         email = "ydsunyan123@gmail.com";
+        inherit tailnet;
         hosts = {
-          pc = "syy-pc";
-          mac = "syy-mac";
+          pc = {
+            name = "syy-pc";
+            fqdn = "syy-pc.${tailnet}";
+            sshPort = 24247;
+          };
+          mac = {
+            name = "syy-mac";
+            fqdn = "syy-mac.${tailnet}";
+            sshPort = 22;
+          };
+          arch = {
+            name = "syy-arch";
+            fqdn = "syy-arch.${tailnet}";
+            sshPort = 24247;
+          };
         };
-        tailnet = "taile2b66b.ts.net";
         sshKeys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPJAJ0CBSOEo5ZSqEFcG1rQJk5QdxrbQcuIPcEczsLwH ydsunyan123@gmail.com"
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIpReUt3bToa+UM0TZx0aFGWBvWpFHBPb03sDsKDo7ab ydsunyan123@gmail.com"

@@ -21,7 +21,7 @@ in
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    includes = [ "~/.ssh/config.local" ];
+    includes = lib.optionals isDarwin [ "~/.orbstack/ssh/config" ];
 
     settings = {
       "*" = {
@@ -31,14 +31,31 @@ in
         UseKeychain = "yes";
       };
 
-      "${meta.hosts.pc} Syy-PC Syy-PC-TS" = muxSettings // {
-        HostName = "${meta.hosts.pc}.${meta.tailnet}";
+      "${meta.hosts.pc.name}" = muxSettings // {
+        HostName = meta.hosts.pc.fqdn;
+        Port = meta.hosts.pc.sshPort;
+        User = meta.username;
+        ForwardAgent = true;
+      };
+
+      "${meta.hosts.mac.name}" = muxSettings // {
+        HostName = meta.hosts.mac.fqdn;
+        Port = meta.hosts.mac.sshPort;
         User = meta.username;
       };
 
-      "${meta.hosts.mac} Syy-Mac" = muxSettings // {
-        HostName = "${meta.hosts.mac}.${meta.tailnet}";
+      "${meta.hosts.arch.name}" = muxSettings // {
+        HostName = meta.hosts.arch.fqdn;
+        Port = meta.hosts.arch.sshPort;
         User = meta.username;
+        ForwardAgent = true;
+      };
+
+      "cc-pc" = {
+        HostName = "lenovo4090.tail8971c6.ts.net";
+        Port = 2222;
+        User = "ydsunyan123";
+        SetEnv.TERM = "xterm-256color";
       };
 
       "github.com" = muxSettings // {

@@ -19,6 +19,7 @@
     ../../modules/desktop/darwin-apps.nix
     ../../modules/desktop/fonts.nix
     # ../../modules/services/llama.nix
+    ../../modules/services/openssh.nix
     ../../modules/services/sleep-bt.nix
     ../../modules/services/tailscale.nix
     ../../modules/services/mihomo.nix

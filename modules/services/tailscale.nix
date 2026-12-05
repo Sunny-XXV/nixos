@@ -22,7 +22,6 @@ in
         relayServerPort = 41232;
         extraSetFlags = [
           "--accept-dns=false"
-          "--ssh"
         ];
       };
 

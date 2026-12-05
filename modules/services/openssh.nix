@@ -1,47 +1,65 @@
-{ meta, ... }:
 {
-  services.openssh = {
-    enable = true;
-    settings = {
-      X11Forwarding = true;
-      PermitRootLogin = "no";
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      UsePAM = true;
-      ClientAliveInterval = 60;
-      ClientAliveCountMax = 5;
-    };
-    openFirewall = true;
-    ports = [
-      22
-      24247
-    ];
-    extraConfig = ''
-      Match Address 100.64.0.0/10
-        PermitRootLogin prohibit-password
-    '';
+  lib,
+  meta,
+  options,
+  ...
+}:
+let
+  isDarwin = options ? launchd;
+  isLinux = options ? systemd;
+
+  commonSettings = {
+    PermitRootLogin = "no";
+    PasswordAuthentication = false;
+    KbdInteractiveAuthentication = false;
+    ClientAliveInterval = 60;
+    ClientAliveCountMax = 5;
   };
 
-  users.users.${meta.username} = {
-    openssh.authorizedKeys.keys = meta.sshKeys;
-  };
+  formatValue = v: if builtins.isBool v then if v then "yes" else "no" else toString v;
+  renderSshdConfig = attrs: lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} ${formatValue v}") attrs);
+in
+{
+  config = lib.mkMerge [
+    {
+      services.openssh.enable = true;
+      users.users.${meta.username}.openssh.authorizedKeys.keys = meta.sshKeys;
+    }
 
-  users.users.root = {
-    openssh.authorizedKeys.keys = meta.sshKeys;
-  };
+    (lib.optionalAttrs isLinux {
+      services.openssh = {
+        settings = commonSettings // {
+          X11Forwarding = true;
+          UsePAM = true;
+        };
+        openFirewall = true;
+        ports = [ meta.hosts.pc.sshPort ];
+        extraConfig = ''
+          Match Address 100.64.0.0/10
+            PermitRootLogin prohibit-password
+        '';
+      };
 
-  systemd.services.sshd.serviceConfig = {
-    CPUWeight = 1000;
-    IOWeight = 1000;
-    MemoryMin = "50M";
-    OOMScoreAdjust = -1000;
+      users.users.root.openssh.authorizedKeys.keys = meta.sshKeys;
 
-    Restart = "always";
-    RestartSec = "5s";
-  };
+      systemd.services.sshd.serviceConfig = {
+        CPUWeight = 1000;
+        IOWeight = 1000;
+        MemoryMin = "50M";
+        OOMScoreAdjust = -1000;
 
-  programs.mosh = {
-    enable = true;
-    openFirewall = true;
-  };
+        Restart = "always";
+        RestartSec = "5s";
+      };
+
+      programs.mosh = {
+        enable = true;
+        openFirewall = true;
+      };
+    })
+
+    (lib.optionalAttrs isDarwin {
+      services.openssh.extraConfig = renderSshdConfig commonSettings;
+    })
+  ];
 }
