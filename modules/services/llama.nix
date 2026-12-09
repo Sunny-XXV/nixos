@@ -19,9 +19,12 @@ let
     port = 9931;
     model = modelFile;
     mmproj = mmprojFile;
-    n-gpu-layers = 99;
-    ctx-size = 4096;
+    device = "none";
+    ctx-size = 8192;
     parallel = 1;
+    flash-attn = "on";
+    slot-prompt-similarity = 0.01;
+    sleep-idle-seconds = 300;
     no-ui = true;
   };
 
@@ -40,31 +43,31 @@ let
 
   llamaPackage = pkgs.llama-cpp.overrideAttrs (
     finalAttrs: previousAttrs: {
-      version = "12503";
+      version = "13085";
       src = pkgs.fetchFromGitHub {
         owner = "ggml-org";
         repo = "llama.cpp";
         tag = "b${finalAttrs.version}";
-        hash = "sha256-asxBAkNQfXzA9soFTsOfvYBxk/PSZndOquYpNnCTjVk=";
+        hash = "sha256-g48L4XlzRq3ONWpZj0LrO69j5eWQRiQHFCT2wgD8vTc=";
       };
       patches = [ ];
 
       nativeBuildInputs = builtins.filter (
-        drv: drv != pkgs.nodejs && drv != pkgs.npmHooks.npmConfigHook
+        drv: drv != pkgs.nodejs && drv != pkgs.nodejs_latest && drv != pkgs.npmHooks.npmConfigHook
       ) previousAttrs.nativeBuildInputs;
 
       npmDeps = null;
-      preConfigure = ''
-        prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=$(cat COMMIT)"
-      '';
-      cmakeFlags = (previousAttrs.cmakeFlags or [ ]) ++ [
-        "-DLLAMA_BUILD_UI=OFF"
-        "-DLLAMA_USE_PREBUILT_UI=OFF"
-      ];
-
-      disabledTests = (previousAttrs.disabledTests or [ ]) ++ [
-        "test-llama-context-model"
-      ];
+      preConfigure = "";
+      cmakeFlags =
+        (builtins.filter (flag: !(lib.hasPrefix "-DLLAMA_BUILD_NUMBER" flag) && !(lib.hasPrefix "-DLLAMA_BUILD_COMMIT" flag)) (
+          previousAttrs.cmakeFlags or [ ]
+        ))
+        ++ [
+          "-DLLAMA_BUILD_NUMBER:STRING=${finalAttrs.version}"
+          "-DLLAMA_BUILD_COMMIT:STRING=aa16847"
+          "-DLLAMA_BUILD_UI=OFF"
+          "-DLLAMA_USE_PREBUILT_UI=OFF"
+        ];
     }
   );
 in
