@@ -43,31 +43,29 @@ let
 
   llamaPackage = pkgs.llama-cpp.overrideAttrs (
     finalAttrs: previousAttrs: {
-      version = "13085";
+      version = "1.2.0";
       src = pkgs.fetchFromGitHub {
         owner = "ggml-org";
         repo = "llama.cpp";
-        tag = "b${finalAttrs.version}";
-        hash = "sha256-g48L4XlzRq3ONWpZj0LrO69j5eWQRiQHFCT2wgD8vTc=";
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-lXTHl74vx6vzPJnHvajH0CCKd9y0rUM7KJZzZm7UmmM=";
       };
-      patches = [ ];
 
       nativeBuildInputs = builtins.filter (
-        drv: drv != pkgs.nodejs && drv != pkgs.nodejs_latest && drv != pkgs.npmHooks.npmConfigHook
+        drv:
+        !(builtins.elem drv [
+          pkgs.nodejs
+          pkgs.nodejs_latest
+          pkgs.npmHooks.npmConfigHook
+        ])
       ) previousAttrs.nativeBuildInputs;
 
       npmDeps = null;
       preConfigure = "";
-      cmakeFlags =
-        (builtins.filter (flag: !(lib.hasPrefix "-DLLAMA_BUILD_NUMBER" flag) && !(lib.hasPrefix "-DLLAMA_BUILD_COMMIT" flag)) (
-          previousAttrs.cmakeFlags or [ ]
-        ))
-        ++ [
-          "-DLLAMA_BUILD_NUMBER:STRING=${finalAttrs.version}"
-          "-DLLAMA_BUILD_COMMIT:STRING=aa16847"
-          "-DLLAMA_BUILD_UI=OFF"
-          "-DLLAMA_USE_PREBUILT_UI=OFF"
-        ];
+      cmakeFlags = (previousAttrs.cmakeFlags or [ ]) ++ [
+        (lib.cmakeBool "LLAMA_BUILD_UI" false)
+        (lib.cmakeBool "LLAMA_USE_PREBUILT_UI" false)
+      ];
     }
   );
 in
